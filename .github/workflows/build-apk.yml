@@ -1,6 +1,6 @@
-name: Build LAST METER debug APK
+name: Build LAST METER from ZIP
 
-# Manual trigger only, to conserve the GitHub Actions quota.
+# Expects LastMeter-0.1.0-Alpha.zip in the repo root. Manual trigger only, to conserve quota.
 on:
   workflow_dispatch:
 
@@ -19,6 +19,21 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Extract project ZIP
+        run: |
+          set -euo pipefail
+          ZIP=LastMeter-0.1.0-Alpha.zip
+          if [ ! -f "$ZIP" ]; then
+            echo "::error::הקובץ $ZIP לא נמצא בשורש המאגר. העלה אותו לשורש ונסה שוב."
+            exit 1
+          fi
+          unzip -o -q "$ZIP"
+          if [ ! -f settings.gradle.kts ]; then
+            echo "::error::אחרי חילוץ ה-ZIP לא נמצא settings.gradle.kts. ודא שה-ZIP תקין."
+            exit 1
+          fi
+          echo "הפרויקט חולץ בהצלחה."
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
